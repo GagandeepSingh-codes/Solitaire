@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Solitaire Guardian™</title>
+
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Leaflet Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="brand">🛡️ Solitaire Guardian™</div>
+
+    <div class="title">
+        AI-Powered Industrial Safety Platform
+        <span id="systemStatus" class="status online">● System Online</span>
+    </div>
+
+    <div class="helmet-selector">
+        <label>Select Helmet :-</label>
+        <select id="helmetSelect">
+            <option value="helmet_1">Helmet A</option>
+            <option value="helmet_2">Helmet B</option>
+            <option value="helmet_3">Helmet C</option>
+        </select>
+    </div>
+
+    <div class="user-section">
+        👤 Vinod Kumar
+    </div>
+</header>
+
+<div id="alertBanner" class="alert-banner">
+    🚨 CRITICAL EMERGENCY DETECTED 🚨
+</div>
+
+<section class="kpi-section">
+    <div class="kpi-card">
+        <h4>Total Helmets</h4>
+        <p>3</p>
+    </div>
+    <div class="kpi-card">
+        <h4>Active Alerts</h4>
+        <p id="alertCount">0</p>
+    </div>
+    <div class="kpi-card">
+        <h4>Avg Heart Rate</h4>
+        <p id="avgHeart">0</p>
+    </div>
+    <div class="kpi-card">
+        <h4>AI Risk Score</h4>
+        <p id="riskScore">0%</p>
+    </div>
+</section>
+
+<p class="last-updated">Last Updated: <span id="lastUpdated">--</span></p>
+
+<section class="dashboard">
+
+    <!-- LEFT PANEL -->
+    <div class="left-panel">
+        <h2>Worker Monitoring</h2>
+
+        <div class="worker-layout">
+
+            <!-- Worker Info -->
+            <div id="workerInfo" class="worker-card"></div>
+
+            <!-- Map -->
+            <div class="map-container">
+                <div id="map"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+<div class="right-panel">
+
+    <div class="chart-container">
+        <h3>Heart Rate</h3>
+        <canvas id="heartChart"></canvas>
+    </div>
+    
+    <!-- <div class="chart-container">
+        <h3>SPO₂ Rate</h3>
+        <canvas id="spo2Chart"></canvas>
+    </div> -->
+    
+    <div class="chart-container">
+        <h3>CO Levels</h3>
+        <canvas id="coChart"></canvas>
+    </div>
+
+    <div class="chart-container">
+        <h3>Methane Levels</h3>
+        <canvas id="methaneChart"></canvas>
+    </div>
+
+</div>
+
+<!-- ADD BELOW KPI SECTION -->
+<section class="extra-section">
+
+    <div class="risk-meter">
+        <h3>AI Risk Meter</h3>
+        <div class="meter">
+            <div id="riskBar"></div>
+        </div>
+        <p id="riskText">Low Risk</p>
+    </div>
+
+    <div class="alert-history">
+        <h3>Recent Alerts</h3>
+        <ul id="alertList"></ul>
+    </div>
+
+</section>
+
+<footer>
+    © 2026 Solitaire Technologies | Industrial Safety Intelligence
+</footer>
+
+<audio id="siren" src="siren.wav" preload="auto"></audio>
+
+<script src="script.js"></script>
+</body>
+</html>
