@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solitaire — Smart Mining Safety</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════
+   THEME TOKENS
+═══════════════════════════════════════════ */
+:root {
+  /* Brand */
+  --blue:       #1A6FFF;
+  --blue-light: #4D96FF;
+  --blue-dim:   #0A3A8A;
+  --green:      #00C853;
+  --green-dim:  #007A32;
+  --white:      #FFFFFF;
+
+  /* Status */
+  --safe:   #00C853;
+  --warn:   #F59E0B;
+  --danger: #EF4444;
+
+  /* Fonts */
+  --font-d: 'Bebas Neue', sans-serif;
+  --font-m: 'DM Mono', monospace;
+  --font-s: 'Outfit', sans-serif;
+}
+
+/* DARK THEME */
+[data-theme="dark"] {
+  --bg:      #06080F;
+  --bg2:     #0C1018;
+  --bg3:     #111520;
+  --card:    #121825;
+  --card2:   #1A2235;
+  --border:  #1E2A3F;
+  --border2: #253350;
+  --text:    #E8F0FF;
+  --text2:   #6B84B0;
+  --text3:   #2D3F60;
+  --topbar-bg: #0C1018;
+  --shadow: 0 4px 20px rgba(0,0,0,.5);
+}
+
+/* LIGHT THEME */
+[data-theme="light"] {
+  --bg:      #F0F5FF;
+  --bg2:     #FFFFFF;
+  --bg3:     #E8EFF8;
+  --card:    #FFFFFF;
+  --card2:   #EEF3FB;
+  --border:  #C8D8EE;
+  --border2: #A8BCD8;
+  --text:    #0D1B35;
+  --text2:   #4A6080;
+  --text3:   #9BB0CC;
+  --topbar-bg: #FFFFFF;
+  --shadow: 0 4px 20px rgba(26,111,255,.08);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; overflow:hidden; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-s);
+  font-size: 15px;
+  display: flex;
+  flex-direction: column;
+  transition: background .3s, color .3s;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  height: 58px;
+  flex-shrink: 0;
+  background: var(--topbar-bg);
+  border-bottom: 2px solid var(--blue);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 18px;
+  position: relative;
+  z-index: 100;
+  box-shadow: var(--shadow);
+}
+
+.logo {
+  font-family: var(--font-d);
+  font-size: 26px;
+  letter-spacing: 0.12em;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.logo-gem {
+  width: 28px; height: 28px;
+  background: linear-gradient(135deg, var(--blue), var(--green));
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.logo span { color: var(--blue-light); }
+
+.topbar-divider { width:1px; height:22px; background:var(--border2); }
+
+.topbar-stat { display:flex; align-items:center; gap:8px; }
+.ts-label { font-size:12px; color:var(--text2); font-family:var(--font-m); letter-spacing:.06em; }
+.ts-val { font-size:15px; font-weight:700; font-family:var(--font-m); }
+.ts-val.safe { color:var(--safe); }
+.ts-val.warn  { color:var(--warn); }
+.ts-val.danger{ color:var(--danger); }
+
+.topbar-right { margin-left:auto; display:flex; align-items:center; gap:14px; }
+
+/* Live pill */
+.live-pill {
+  display:flex; align-items:center; gap:6px;
+  background: rgba(0,200,83,.1);
+  border: 1px solid rgba(0,200,83,.3);
+  border-radius: 20px;
+  padding: 4px 11px;
+  font-family: var(--font-m);
+  font-size: 11px;
+  color: var(--green);
+}
+.live-dot { width:7px; height:7px; border-radius:50%; background:var(--green); animation:blink 1.4s infinite; }
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.2};}
+
+.clock { font-family:var(--font-m); font-size:14px; color:var(--text2); }
+
+/* Theme toggle */
+.theme-toggle {
+  width: 52px; height: 28px;
+  background: var(--card2);
+  border: 1px solid var(--border2);
+  border-radius: 14px;
+  cursor: pointer;
+  position: relative;
+  transition: background .3s;
+  flex-shrink: 0;
+}
+.theme-toggle::before {
+  content: '';
+  position: absolute;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  top: 3px; left: 4px;
+  background: var(--blue);
+  transition: transform .3s, background .3s;
+  box-shadow: 0 2px 6px rgba(0,0,0,.25);
+}
+[data-theme="light"] .theme-toggle::before {
+  transform: translateX(24px);
+  background: var(--green);
+}
+.theme-toggle-label {
+  font-family: var(--font-m);
+  font-size: 11px;
+  color: var(--text2);
+}
+
+/* ── NAV TABS ── */
+.navtabs {
+  height: 44px;
+  flex-shrink: 0;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: stretch;
+  padding: 0 24px;
+  gap: 4px;
+}
+.navtab {
+  background: none; border: none;
+  color: var(--text2);
+  font-family: var(--font-s);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 0 18px;
+  cursor: pointer;
+  position: relative;
+  transition: color .2s;
+  letter-spacing: .01em;
+}
+.navtab:hover { color: var(--text); }
+.navtab.active { color: var(--blue-light); }
+.navtab.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--blue), var(--green));
+  border-radius: 3px 3px 0 0;
+}
+.tab-badge {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:18px; height:18px;
+  border-radius:50%;
+  background:rgba(239,68,68,.15);
+  color:var(--danger);
+  font-size:10px; font-family:var(--font-m);
+  margin-left:6px;
+}
+
+/* ── APP BODY ── */
+.app-body { flex:1; display:flex; overflow:hidden; }
+.left-panel {
+  width: 268px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  background: var(--bg2);
+  transition: background .3s;
+}
+.right-panel { flex:1; overflow:hidden; position:relative; }
+
+/* ── PAGES ── */
+.page { display:none; height:100%; overflow-y:auto; padding:22px; }
+.page.active { display:block; }
+
+/* ── MINER LIST ── */
+.panel-header {
+  padding:16px 18px 12px;
+  border-bottom: 1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+}
+.panel-title { font-size:13px; font-weight:600; color:var(--text2); font-family:var(--font-m); letter-spacing:.08em; text-transform:uppercase; }
+
+.miner-item {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background .15s;
+  position: relative;
+}
+.miner-item:hover { background: rgba(26,111,255,.04); }
+.miner-item.active { background: rgba(26,111,255,.07); }
+.miner-item.active::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--blue); }
+.miner-item.warn-state { background: rgba(245,158,11,.03); }
+.miner-item.danger-state { background: rgba(239,68,68,.05); }
+.miner-item.danger-state::before { background:var(--danger); }
+
+.mi-top { display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+.mi-avatar {
+  width: 32px; height:32px; border-radius:7px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:15px; flex-shrink:0;
+  background:var(--card2); border:1px solid var(--border2);
+}
+.mi-name { font-size:14px; font-weight:600; line-height:1.1; }
+.mi-id { font-family:var(--font-m); font-size:11px; color:var(--text2); margin-top:2px; }
+.mi-status {
+  margin-left:auto;
+  font-family:var(--font-m); font-size:10px;
+  padding:3px 8px; border-radius:4px; font-weight:500; letter-spacing:.06em;
+}
+.mi-status.safe   { background:rgba(0,200,83,.12);  color:var(--safe); }
+.mi-status.warn   { background:rgba(245,158,11,.12); color:var(--warn); }
+.mi-status.danger { background:rgba(239,68,68,.12);  color:var(--danger); animation:flash 1s infinite; }
+@keyframes flash{0%,100%{opacity:1;}50%{opacity:.4};}
+
+.mi-metrics { display:flex; gap:12px; margin-bottom:4px; }
+.mi-metric { font-family:var(--font-m); font-size:11px; color:var(--text2); }
+.mi-metric span { color:var(--text); font-weight:500; }
+.mi-zone { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--text2); }
+.zone-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+
+/* ── FLEET SUMMARY ── */
+.fleet-summary { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:22px; }
+.sum-card {
+  background:var(--card); border:1px solid var(--border); border-radius:10px;
+  padding:16px 18px; transition:background .3s, border .3s;
+  box-shadow: var(--shadow);
+}
+.sum-val { font-family:var(--font-d); font-size:44px; line-height:1; }
+.sum-label { font-size:12px; font-weight:500; color:var(--text2); margin-top:5px; text-transform:uppercase; letter-spacing:.08em; }
+.sum-card.safe-card   { border-color:rgba(0,200,83,.25); }
+.sum-card.safe-card .sum-val   { color:var(--safe); }
+.sum-card.warn-card   { border-color:rgba(245,158,11,.25); }
+.sum-card.warn-card .sum-val   { color:var(--warn); }
+.sum-card.danger-card { border-color:rgba(239,68,68,.3); }
+.sum-card.danger-card .sum-val { color:var(--danger); }
+.sum-card.total-card  { border-color:rgba(26,111,255,.3); }
+.sum-card.total-card .sum-val  { color:var(--blue-light); }
+
+/* ── SECTION HEAD ── */
+.section-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.section-label { font-size:13px; font-weight:600; color:var(--text2); text-transform:uppercase; letter-spacing:.1em; }
+
+/* ── HELMET GRID ── */
+.helmet-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px; }
+
+/* ── HELMET CARD ── */
+.helmet-card {
+  background:var(--card); border:1px solid var(--border); border-radius:12px;
+  overflow:hidden; cursor:pointer;
+  transition:border-color .2s, box-shadow .2s, background .3s;
+  animation:fadein .35s ease both;
+  box-shadow: var(--shadow);
+}
+@keyframes fadein{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.helmet-card:hover { border-color:var(--blue-light); box-shadow:0 4px 24px rgba(26,111,255,.15); }
+.helmet-card.safe   { border-color:rgba(0,200,83,.25); }
+.helmet-card.warn   { border-color:rgba(245,158,11,.3); }
+.helmet-card.danger { border-color:rgba(239,68,68,.4); animation:fadein .35s ease both, card-danger 1.5s infinite; }
+@keyframes card-danger{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0);}50%{box-shadow:0 0 18px 3px rgba(239,68,68,.12);}}
+
+.hc-header {
+  padding:13px 15px;
+  display:flex; align-items:center; gap:10px;
+  border-bottom:1px solid var(--border);
+  background: linear-gradient(135deg, var(--card), var(--card2));
+}
+.hc-avatar {
+  width:38px; height:38px; border-radius:9px;
+  background:var(--bg3); border:1px solid var(--border2);
+  display:flex; align-items:center; justify-content:center; font-size:17px;
+}
+.hc-name { font-size:15px; font-weight:700; }
+.hc-sub { font-family:var(--font-m); font-size:11px; color:var(--text2); margin-top:2px; }
+.hc-status {
+  margin-left:auto;
+  font-family:var(--font-m); font-size:10px;
+  padding:4px 10px; border-radius:5px; font-weight:600; letter-spacing:.06em;
+}
+.hc-status.safe   { background:rgba(0,200,83,.12);  color:var(--safe); }
+.hc-status.warn   { background:rgba(245,158,11,.12); color:var(--warn); }
+.hc-status.danger { background:rgba(239,68,68,.12);  color:var(--danger); animation:flash 1s infinite; }
+
+.hc-body { padding:13px 15px; }
+.hc-row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:8px; }
+.hc-metric {
+  background:var(--bg3); border-radius:7px; padding:9px 11px;
+  border:1px solid var(--border);
+}
+.hcm-val { font-family:var(--font-m); font-size:18px; font-weight:500; line-height:1; }
+.hcm-key { font-size:11px; font-weight:500; color:var(--text2); margin-top:4px; text-transform:uppercase; letter-spacing:.06em; }
+
+.hc-gas-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:6px; }
+.hc-gas {
+  background:var(--bg3); border-radius:7px; padding:9px 11px;
+  border:1px solid var(--border);
+}
+.hcg-top { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:5px; }
+.hcg-name { font-size:11px; font-weight:500; color:var(--text2); }
+.hcg-val { font-family:var(--font-m); font-size:14px; font-weight:600; }
+.bar-t { height:4px; background:var(--bg); border-radius:2px; overflow:hidden; }
+.bar-f { height:100%; border-radius:2px; transition:width .6s, background .4s; }
+
+.hc-footer {
+  padding:9px 15px 11px;
+  display:flex; align-items:center; gap:8px;
+  border-top:1px solid var(--border);
+}
+.hc-zone { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text2); }
+.hc-lora { margin-left:auto; display:flex; align-items:center; gap:5px; font-size:12px; color:var(--text2); }
+.signal-bar { display:flex; align-items:flex-end; gap:2px; height:11px; }
+.sb { width:3px; border-radius:1px; }
+
+/* ── MAP PAGE ── */
+.map-page-inner { display:flex; height:100%; }
+.map-canvas-wrap { flex:1; position:relative; background:var(--bg3); }
+#mine-map { width:100%; height:100%; display:block; }
+.map-sidebar { width:230px; flex-shrink:0; overflow-y:auto; padding:14px; border-left:1px solid var(--border); background:var(--bg2); }
+.map-s-title { font-size:12px; font-weight:600; color:var(--text2); text-transform:uppercase; letter-spacing:.1em; margin-bottom:12px; }
+.map-miner-row {
+  display:flex; align-items:center; gap:8px; padding:9px 11px;
+  border-radius:8px; border:1px solid var(--border);
+  background:var(--card); margin-bottom:6px; cursor:pointer; transition:.15s;
+}
+.map-miner-row:hover { border-color:var(--blue-light); }
+.mmr-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.mmr-name { font-size:13px; font-weight:600; }
+.mmr-zone { font-size:11px; color:var(--text2); }
+.mmr-status { margin-left:auto; font-family:var(--font-m); font-size:10px; }
+
+/* ── DETAIL PAGE ── */
+.detail-back {
+  display:flex; align-items:center; gap:8px; margin-bottom:18px;
+  background:none; border:none; color:var(--text2);
+  cursor:pointer; font-size:14px; font-family:var(--font-s);
+  transition:.15s; padding:0;
+}
+.detail-back:hover { color:var(--blue-light); }
+
+.detail-header {
+  display:flex; align-items:center; gap:18px; margin-bottom:20px;
+  background:var(--card); border:1px solid var(--border); border-radius:12px;
+  padding:18px 22px;
+  background: linear-gradient(135deg, var(--card), var(--card2));
+}
+.detail-avatar {
+  width:56px; height:56px; border-radius:12px;
+  background:var(--bg3); border:2px solid var(--blue-dim);
+  display:flex; align-items:center; justify-content:center; font-size:26px;
+}
+.detail-name { font-size:22px; font-weight:700; }
+.detail-meta { font-family:var(--font-m); font-size:12px; color:var(--text2); margin-top:4px; }
+.detail-status { margin-left:auto; font-family:var(--font-d); font-size:28px; letter-spacing:.06em; }
+
+.detail-grid   { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin-bottom:14px; }
+.detail-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+.d-card {
+  background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px;
+  transition:background .3s;
+}
+.d-card-title { font-size:12px; font-weight:600; color:var(--text2); text-transform:uppercase; letter-spacing:.1em; margin-bottom:12px; }
+.d-big { font-family:var(--font-m); font-size:38px; font-weight:500; line-height:1; }
+.d-unit { font-size:13px; color:var(--text2); margin-top:4px; }
+.d-bar-wrap { margin-top:10px; }
+.d-bar-t { height:6px; background:var(--bg); border-radius:3px; overflow:hidden; }
+.d-bar-f { height:100%; border-radius:3px; transition:width .6s, background .4s; }
+.d-bar-labels { display:flex; justify-content:space-between; margin-top:4px; font-family:var(--font-m); font-size:9px; color:var(--text3); }
+.d-row { display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid var(--border); }
+.d-row:last-child { border-bottom:none; }
+.d-key { font-size:13px; color:var(--text2); }
+.d-val { font-size:14px; font-weight:600; }
+
+/* ── ABOUT PAGE ── */
+.about-wrap { max-width:860px; }
+.about-hero {
+  background: linear-gradient(135deg, #0A1A3F 0%, #0D2B6B 50%, #0A2840 100%);
+  border-radius:16px; padding:40px 44px; margin-bottom:24px;
+  border:1px solid rgba(26,111,255,.3);
+  position:relative; overflow:hidden;
+}
+[data-theme="light"] .about-hero {
+  background: linear-gradient(135deg, #1A6FFF 0%, #1455CC 50%, #0A8A5A 100%);
+}
+.about-hero::before {
+  content:'';
+  position:absolute; top:-60px; right:-60px;
+  width:280px; height:280px;
+  background: radial-gradient(circle, rgba(0,200,83,.15), transparent 70%);
+  border-radius:50%;
+}
+.about-hero::after {
+  content:'';
+  position:absolute; bottom:-40px; left:-40px;
+  width:200px; height:200px;
+  background: radial-gradient(circle, rgba(26,111,255,.2), transparent 70%);
+  border-radius:50%;
+}
+.about-logo {
+  font-family:var(--font-d);
+  font-size:52px;
+  letter-spacing:.12em;
+  color:#fff;
+  margin-bottom:10px;
+  position:relative; z-index:1;
+}
+.about-logo span { color:#4DFF9B; }
+.about-tagline {
+  font-size:18px;
+  font-weight:300;
+  color:rgba(255,255,255,.8);
+  margin-bottom:6px;
+  position:relative; z-index:1;
+}
+.about-version {
+  font-family:var(--font-m);
+  font-size:12px;
+  color:rgba(255,255,255,.4);
+  position:relative; z-index:1;
+}
+
+.about-section { margin-bottom:22px; }
+.about-section-title {
+  font-size:11px; font-weight:700;
+  color:var(--blue-light);
+  text-transform:uppercase; letter-spacing:.14em;
+  margin-bottom:14px;
+  display:flex; align-items:center; gap:8px;
+}
+.about-section-title::after {
+  content:''; flex:1; height:1px; background:var(--border);
+}
+
+.about-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:22px; }
+.about-card {
+  background:var(--card); border:1px solid var(--border); border-radius:12px;
+  padding:20px; text-align:center; transition:border .2s;
+}
+.about-card:hover { border-color:var(--blue-light); }
+.about-card-icon {
+  width:48px; height:48px;
+  border-radius:12px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:22px; margin:0 auto 12px;
+}
+.about-card h3 { font-size:15px; font-weight:700; margin-bottom:6px; }
+.about-card p { font-size:13px; color:var(--text2); line-height:1.6; }
+
+.about-flow {
+  background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px;
+  margin-bottom:22px;
+}
+.flow-steps { display:flex; gap:0; }
+.flow-step { flex:1; text-align:center; position:relative; }
+.flow-step:not(:last-child)::after {
+  content:'→';
+  position:absolute; right:-12px; top:20px;
+  color:var(--text3); font-size:18px;
+}
+.flow-step-num {
+  width:40px; height:40px; border-radius:50%;
+  background: linear-gradient(135deg, var(--blue), var(--green));
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-d); font-size:18px; color:#fff;
+  margin:0 auto 10px;
+}
+.flow-step-name { font-size:13px; font-weight:600; margin-bottom:4px; }
+.flow-step-desc { font-size:12px; color:var(--text2); line-height:1.5; }
+
+.about-team { display:grid; grid-template-columns:repeat(auto-fill, minmax(160px,1fr)); gap:14px; }
+.team-card {
+  background:var(--card); border:1px solid var(--border); border-radius:10px;
+  padding:18px; text-align:center;
+}
+.team-avatar {
+  width:52px; height:52px; border-radius:50%;
+  background: linear-gradient(135deg, var(--blue-dim), var(--green-dim));
+  display:flex; align-items:center; justify-content:center;
+  font-size:22px; margin:0 auto 10px;
+  border:2px solid var(--border2);
+}
+.team-name { font-size:14px; font-weight:700; }
+.team-role { font-size:12px; color:var(--text2); margin-top:3px; }
+
+.about-spec-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.spec-group { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px; }
+.spec-title { font-size:13px; font-weight:700; margin-bottom:12px; color:var(--blue-light); }
+.spec-row { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border); font-size:13px; }
+.spec-row:last-child { border-bottom:none; }
+.spec-key { color:var(--text2); }
+.spec-val { font-family:var(--font-m); font-size:12px; font-weight:500; }
+
+/* ── ALERTS ── */
+.alerts-filters { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+.f-btn {
+  background:var(--card); border:1px solid var(--border); color:var(--text2);
+  padding:6px 14px; border-radius:6px;
+  font-size:13px; font-weight:500;
+  cursor:pointer; transition:.15s;
+}
+.f-btn:hover { border-color:var(--blue-light); color:var(--text); }
+.f-btn.active { background:rgba(26,111,255,.1); border-color:rgba(26,111,255,.4); color:var(--blue-light); }
+.alert-row {
+  display:flex; align-items:center; gap:13px;
+  padding:12px 16px; background:var(--card); border:1px solid var(--border);
+  border-radius:9px; margin-bottom:7px;
+  animation:fadein .25s ease;
+}
+.alert-sev { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.alert-sev.critical { background:var(--danger); box-shadow:0 0 6px var(--danger); }
+.alert-sev.warning  { background:var(--warn);   box-shadow:0 0 6px var(--warn); }
+.a-time   { font-family:var(--font-m); font-size:12px; color:var(--text3); min-width:52px; }
+.a-miner  { font-family:var(--font-m); font-size:11px; color:var(--blue-light); min-width:72px; }
+.a-type   { font-size:14px; font-weight:600; }
+.a-sensor { font-size:12px; color:var(--text2); }
+.a-badge  { margin-left:auto; padding:3px 10px; border-radius:4px; font-family:var(--font-m); font-size:10px; font-weight:600; letter-spacing:.07em; }
+.a-badge.critical { background:rgba(239,68,68,.1);  color:var(--danger); border:1px solid rgba(239,68,68,.2); }
+.a-badge.warning  { background:rgba(245,158,11,.08); color:var(--warn);   border:1px solid rgba(245,158,11,.2); }
+
+/* ── SCROLLBARS ── */
+::-webkit-scrollbar { width:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border2); border-radius:4px; }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-gem">💎</div>
+    SOLIT<span>AIRE</span>
+  </div>
+  <div class="topbar-divider"></div>
+  <div class="live-pill"><div class="live-dot"></div>LIVE</div>
+  <div class="topbar-divider"></div>
+  <div class="topbar-stat"><span class="ts-label">ACTIVE</span><span class="ts-val safe" id="stat-active">0</span></div>
+  <div class="topbar-divider"></div>
+  <div class="topbar-stat"><span class="ts-label">AT RISK</span><span class="ts-val warn" id="stat-risk">0</span></div>
+  <div class="topbar-divider"></div>
+  <div class="topbar-stat"><span class="ts-label">EMERGENCY</span><span class="ts-val danger" id="stat-emergency">0</span></div>
+  <div class="topbar-right">
+    <div class="clock" id="clock">--:--:--</div>
+    <span class="theme-toggle-label" id="theme-label">Dark</span>
+    <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Toggle theme"></button>
+  </div>
+</div>
+
+<!-- NAV TABS -->
+<div class="navtabs">
+  <button class="navtab active" onclick="showTab('fleet')"   id="tab-fleet">Fleet View</button>
+  <button class="navtab"        onclick="showTab('map')"     id="tab-map">Mine Map</button>
+  <button class="navtab"        onclick="showTab('alerts')"  id="tab-alerts">Alerts <span class="tab-badge" id="tab-alerts-badge">0</span></button>
+  <button class="navtab"        onclick="showTab('about')"   id="tab-about">About Solitaire</button>
+</div>
+
+<!-- APP BODY -->
+<div class="app-body">
+
+  <!-- LEFT PANEL -->
+  <div class="left-panel" id="left-panel">
+    <div class="panel-header"><span class="panel-title">Miners · On Shift</span></div>
+    <div id="miner-list"></div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+
+    <!-- FLEET PAGE -->
+    <div class="page active" id="page-fleet">
+      <div class="fleet-summary">
+        <div class="sum-card safe-card">  <div class="sum-val" id="fs-safe">0</div><div class="sum-label">Safe</div></div>
+        <div class="sum-card warn-card">  <div class="sum-val" id="fs-risk">0</div><div class="sum-label">At Risk</div></div>
+        <div class="sum-card danger-card"><div class="sum-val" id="fs-emergency">0</div><div class="sum-label">Emergency</div></div>
+        <div class="sum-card total-card"> <div class="sum-val" id="fs-total">0</div><div class="sum-label">Total Active</div></div>
+      </div>
+      <div class="section-head">
+        <span class="section-label">All Helmets · Live Feed</span>
+      </div>
+      <div class="helmet-grid" id="helmet-grid"></div>
+    </div>
+
+    <!-- MAP PAGE -->
+    <div class="page" id="page-map">
+      <div class="map-page-inner">
+        <div class="map-canvas-wrap"><canvas id="mine-map"></canvas></div>
+        <div class="map-sidebar">
+          <div class="map-s-title">Worker Positions</div>
+          <div id="map-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALERTS PAGE -->
+    <div class="page" id="page-alerts">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div style="font-size:18px;font-weight:700;">Alert Log</div>
+        <button onclick="clearAlerts()" style="background:none;border:1px solid var(--border);color:var(--text2);padding:5px 14px;border-radius:6px;font-size:13px;cursor:pointer;">Clear All</button>
+      </div>
+      <div class="alerts-filters">
+        <button class="f-btn active" onclick="filterAlerts('all',this)"      data-f="all">All</button>
+        <button class="f-btn"        onclick="filterAlerts('critical',this)" data-f="critical">Critical</button>
+        <button class="f-btn"        onclick="filterAlerts('warning',this)"  data-f="warning">Warning</button>
+        <button class="f-btn"        onclick="filterAlerts('today',this)"    data-f="today">Today</button>
+      </div>
+      <div id="alert-list"></div>
+    </div>
+
+    <!-- DETAIL PAGE -->
+    <div class="page" id="page-detail">
+      <button class="detail-back" onclick="showTab('fleet')">← Back to Fleet</button>
+      <div id="detail-content"></div>
+    </div>
+
+    <!-- ABOUT PAGE -->
+    <div class="page" id="page-about">
+      <div class="about-wrap">
+
+        <!-- Hero -->
+        <div class="about-hero">
+          <div class="about-logo">SOLIT<span>AIRE</span></div>
+          <div class="about-tagline">Smart Mining Safety Intelligence Platform</div>
+          <div class="about-version">Version 2.0 · ESP32 + LoRa · Real-time Fleet Monitoring</div>
+        </div>
+
+        <!-- What is Solitaire -->
+        <div class="about-section">
+          <div class="about-section-title">What is Solitaire?</div>
+          <div class="about-cards">
+            <div class="about-card">
+              <div class="about-card-icon" style="background:rgba(26,111,255,.12)">🪖</div>
+              <h3>Smart Helmet</h3>
+              <p>Each miner wears an ESP32-powered helmet fitted with MQ gas sensors, a heart rate monitor, accelerometer, and temperature/humidity sensors.</p>
+            </div>
+            <div class="about-card">
+              <div class="about-card-icon" style="background:rgba(0,200,83,.1)">📡</div>
+              <h3>LoRa Radio</h3>
+              <p>Sensor data is transmitted wirelessly over LoRa (Long Range) radio — penetrating deep mine shafts where Wi-Fi and cellular signals fail.</p>
+            </div>
+            <div class="about-card">
+              <div class="about-card-icon" style="background:rgba(77,150,255,.1)">🖥️</div>
+              <h3>Live Dashboard</h3>
+              <p>This web dashboard receives real-time JSON data and displays it — enabling supervisors to monitor every worker's safety from the surface.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- How It Works -->
+        <div class="about-section">
+          <div class="about-section-title">How It Works</div>
+          <div class="about-flow">
+            <div class="flow-steps">
+              <div class="flow-step">
+                <div class="flow-step-num">1</div>
+                <div class="flow-step-name">Sense</div>
+                <div class="flow-step-desc">Sensors on the helmet measure gas, heart rate, temp & impacts every second</div>
+              </div>
+              <div class="flow-step">
+                <div class="flow-step-num">2</div>
+                <div class="flow-step-name">Transmit</div>
+                <div class="flow-step-desc">ESP32 packages readings as JSON and broadcasts via LoRa radio module</div>
+              </div>
+              <div class="flow-step">
+                <div class="flow-step-num">3</div>
+                <div class="flow-step-name">Receive</div>
+                <div class="flow-step-desc">A LoRa gateway at the mine surface receives packets and forwards over WebSocket</div>
+              </div>
+              <div class="flow-step">
+                <div class="flow-step-num">4</div>
+                <div class="flow-step-name">Display</div>
+                <div class="flow-step-desc">Solitaire dashboard parses the stream and updates every helmet card in real time</div>
+              </div>
+              <div class="flow-step">
+                <div class="flow-step-num">5</div>
+                <div class="flow-step-name">Alert</div>
+                <div class="flow-step-desc">Threshold breaches trigger instant alerts so supervisors can respond immediately</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Technical Specs -->
+        <div class="about-section">
+          <div class="about-section-title">Technical Specifications</div>
+          <div class="about-spec-grid">
+            <div class="spec-group">
+              <div class="spec-title">Hardware</div>
+              <div class="spec-row"><span class="spec-key">Microcontroller</span><span class="spec-val">ESP32 (Dual Core)</span></div>
+              <div class="spec-row"><span class="spec-key">Radio Module</span><span class="spec-val">LoRa SX1276 868MHz</span></div>
+              <div class="spec-row"><span class="spec-key">Gas Sensors</span><span class="spec-val">MQ-7 (CO) + MQ-135 (Air)</span></div>
+              <div class="spec-row"><span class="spec-key">Heart Rate</span><span class="spec-val">MAX30102 Pulse Oximeter</span></div>
+              <div class="spec-row"><span class="spec-key">Motion</span><span class="spec-val">MPU-6050 6-axis IMU</span></div>
+              <div class="spec-row"><span class="spec-key">Environment</span><span class="spec-val">DHT22 Temp + Humidity</span></div>
+            </div>
+            <div class="spec-group">
+              <div class="spec-title">Software & Communication</div>
+              <div class="spec-row"><span class="spec-key">Firmware</span><span class="spec-val">Arduino / ESP-IDF</span></div>
+              <div class="spec-row"><span class="spec-key">Data Format</span><span class="spec-val">JSON over WebSocket</span></div>
+              <div class="spec-row"><span class="spec-key">Range (LoRa)</span><span class="spec-val">Up to 5 km LOS</span></div>
+              <div class="spec-row"><span class="spec-key">Update Rate</span><span class="spec-val">1 Hz (1 packet/sec)</span></div>
+              <div class="spec-row"><span class="spec-key">Alert Storage</span><span class="spec-val">localStorage (browser)</span></div>
+              <div class="spec-row"><span class="spec-key">Charts</span><span class="spec-val">Chart.js v4</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alert Thresholds -->
+        <div class="about-section">
+          <div class="about-section-title">Alert Thresholds</div>
+          <div class="about-spec-grid">
+            <div class="spec-group">
+              <div class="spec-title">Warning Levels</div>
+              <div class="spec-row"><span class="spec-key">MQ-7 (CO)</span><span class="spec-val" style="color:var(--warn)">400 ppm</span></div>
+              <div class="spec-row"><span class="spec-key">MQ-135 (Air)</span><span class="spec-val" style="color:var(--warn)">300 ppm</span></div>
+              <div class="spec-row"><span class="spec-key">Heart Rate</span><span class="spec-val" style="color:var(--warn)">&gt; 110 BPM</span></div>
+            </div>
+            <div class="spec-group">
+              <div class="spec-title">Danger / Emergency Levels</div>
+              <div class="spec-row"><span class="spec-key">MQ-7 (CO)</span><span class="spec-val" style="color:var(--danger)">700 ppm</span></div>
+              <div class="spec-row"><span class="spec-key">MQ-135 (Air)</span><span class="spec-val" style="color:var(--danger)">600 ppm</span></div>
+              <div class="spec-row"><span class="spec-key">Heart Rate</span><span class="spec-val" style="color:var(--danger)">&gt; 130 BPM</span></div>
+              <div class="spec-row"><span class="spec-key">Impact</span><span class="spec-val" style="color:var(--danger)">Any trigger</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="text-align:center;padding:24px 0;font-size:13px;color:var(--text3);font-family:var(--font-m);">
+          SOLITAIRE · SMART MINING SAFETY · BUILT WITH ESP32 + LoRa
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /right-panel -->
+</div><!-- /app-body -->
+
+<script>
+// ═══ THEME ═══
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('theme-label').textContent = isDark ? 'Light' : 'Dark';
+  if (mapCtx && document.getElementById('page-map').classList.contains('active')) drawMap();
+}
+
+// ═══ DATA ═══
+const ZONES = [
+  {id:'A1', name:'Zone A-1 · Entry Shaft',    color:'#1A9FFF', x:.15, y:.20},
+  {id:'B2', name:'Zone B-2 · West Tunnel',    color:'#7C4DFF', x:.35, y:.55},
+  {id:'B3', name:'Zone B-3 · Deep Shaft',     color:'#FF6D00', x:.62, y:.72},
+  {id:'C1', name:'Zone C-1 · East Corridor',  color:'#00BFA5', x:.80, y:.32},
+  {id:'D4', name:'Zone D-4 · Blast Area',     color:'#FF1744', x:.48, y:.28},
+];
+
+const MINERS_BASE = [
+  {id:'MNR-001', name:'Rajan Kumar',  helmet:'HLM-007', zone:'B3', emoji:'👷'},
+  {id:'MNR-002', name:'Amit Verma',   helmet:'HLM-012', zone:'A1', emoji:'⛏️'},
+  {id:'MNR-003', name:'Suresh Patel', helmet:'HLM-003', zone:'D4', emoji:'🪖'},
+  {id:'MNR-004', name:'Dinesh Singh', helmet:'HLM-019', zone:'C1', emoji:'👷'},
+  {id:'MNR-005', name:'Pradeep Nair', helmet:'HLM-024', zone:'B2', emoji:'⛏️'},
+  {id:'MNR-006', name:'Vikram Yadav', helmet:'HLM-031', zone:'B3', emoji:'🪖'},
+];
+
+let miners = MINERS_BASE.map(m => ({
+  ...m,
+  data:{gas1:300,gas2:130,heartRate:78,temp:33,humidity:68,impact:false,status:'SAFE'},
+  hrHistory: Array(40).fill(75),
+  pos:{
+    x: ZONES.find(z=>z.id===m.zone).x + (Math.random()-.5)*.07,
+    y: ZONES.find(z=>z.id===m.zone).y + (Math.random()-.5)*.07
+  },
+  tick: Math.random()*100,
+}));
+
+let alerts = JSON.parse(localStorage.getItem('solitaire-alerts')||'[]');
+let selectedMiner = null;
+let detailChartHR = null;
+
+// ═══ SIMULATION ═══
+function simMiner(m) {
+  m.tick += 1;
+  const t = m.tick * .04, seed = m.id.charCodeAt(4);
+  let gas1 = 270 + Math.sin(t*.6+seed)*95 + Math.random()*15;
+  let gas2 = 115 + Math.sin(t*.35+seed)*58 + Math.random()*12;
+  let hr   = 72  + Math.sin(t*1.1+seed*.1)*20 + Math.random()*3;
+  let temp = 31  + Math.sin(t*.18+seed)*3.5;
+  let hum  = 63  + Math.sin(t*.25+seed)*10;
+  let impact = false;
+  if (m.id==='MNR-003' && Math.floor(m.tick)%180===90) gas1=860;
+  if (m.id==='MNR-005' && Math.floor(m.tick)%240===120) hr=142;
+  if (Math.floor(m.tick)%320===0 && Math.random()<.12) impact=true;
+  gas1=Math.round(Math.max(50,Math.min(1000,gas1)));
+  gas2=Math.round(Math.max(20,Math.min(1000,gas2)));
+  hr=Math.round(Math.max(48,Math.min(160,hr)));
+  let status='SAFE';
+  if (gas1>700||gas2>600||hr>130) status='EMERGENCY';
+  else if (gas1>400||gas2>300||hr>110) status='AT_RISK';
+  const prev={...m.data};
+  m.data={gas1,gas2,heartRate:hr,temp:+temp.toFixed(1),humidity:Math.round(hum),impact,status};
+  m.hrHistory.push(hr); if(m.hrHistory.length>40) m.hrHistory.shift();
+  checkAlerts(m,prev);
+  m.pos.x=Math.max(.02,Math.min(.97, m.pos.x+(Math.random()-.5)*.003));
+  m.pos.y=Math.max(.02,Math.min(.97, m.pos.y+(Math.random()-.5)*.003));
+}
+
+// ═══ ALERTS ═══
+function checkAlerts(m,prev){
+  const t=new Date().toLocaleTimeString('en-IN',{hour12:false,hour:'2-digit',minute:'2-digit'});
+  const d=m.data;
+  if(d.gas1>700&&prev.gas1<=700) addAlert(t,m,'Gas Critical','MQ-7','critical');
+  else if(d.gas1>400&&prev.gas1<=400) addAlert(t,m,'Gas Warning','MQ-7','warning');
+  if(d.gas2>600&&prev.gas2<=600) addAlert(t,m,'Air Quality Critical','MQ-135','critical');
+  if(d.heartRate>130&&prev.heartRate<=130) addAlert(t,m,'High Heart Rate','HR Sensor','critical');
+  if(d.impact&&!prev.impact) addAlert(t,m,'Impact Detected','Accelerometer','critical');
+}
+function addAlert(time,m,type,sensor,sev){
+  alerts.unshift({time,minerId:m.id,minerName:m.name,type,sensor,sev,ts:Date.now()});
+  if(alerts.length>300) alerts.pop();
+  localStorage.setItem('solitaire-alerts',JSON.stringify(alerts));
+  updateAlertBadge();
+  if(document.getElementById('page-alerts').classList.contains('active')) renderAlerts();
+}
+function clearAlerts(){
+  alerts=[]; localStorage.removeItem('solitaire-alerts');
+  updateAlertBadge(); renderAlerts();
+}
+function updateAlertBadge(){
+  const n=alerts.filter(a=>new Date(a.ts).toDateString()===new Date().toDateString()).length;
+  document.getElementById('tab-alerts-badge').textContent=Math.min(99,n);
+}
+
+// ═══ HELPERS ═══
+function sc(s){return s==='EMERGENCY'?'danger':s==='AT_RISK'?'warn':'safe';}
+function sl(s){return s==='EMERGENCY'?'EMERGENCY':s==='AT_RISK'?'AT RISK':'SAFE';}
+function scol(s){return s==='EMERGENCY'?'var(--danger)':s==='AT_RISK'?'var(--warn)':'var(--safe)';}
+function gcol(v,w,d){return v>d?'var(--danger)':v>w?'var(--warn)':'var(--safe)';}
+function sigBars(str){
+  return [1,2,3,4].map(i=>{
+    const h=2+i*2.5, col=i<=str?'var(--green)':'var(--border2)';
+    return `<div class="sb" style="height:${h}px;background:${col}"></div>`;
+  }).join('');
+}
+
+// ═══ FLEET GRID ═══
+function renderFleet(){
+  const grid=document.getElementById('helmet-grid');
+  miners.forEach((m,idx)=>{
+    const d=m.data, cls=sc(d.status);
+    const zone=ZONES.find(z=>z.id===m.zone);
+    const g1c=gcol(d.gas1,400,700), g2c=gcol(d.gas2,300,600);
+    const hrc=d.heartRate>130?'var(--danger)':d.heartRate>110?'var(--warn)':'var(--text)';
+    const rssi=4-Math.floor(Math.random()*2);
+
+    let card=grid.querySelector(`[data-id="${m.id}"]`);
+    if(card){
+      card.className=`helmet-card ${cls}`;
+      card.querySelector('.hc-status').textContent=sl(d.status);
+      card.querySelector('.hc-status').className=`hc-status ${cls}`;
+      const upd=(f,v,c)=>{const el=card.querySelector(`[data-f="${f}"]`);if(el){el.textContent=v;if(c!==undefined)el.style.color=c;}};
+      upd('hr',d.heartRate,hrc); upd('temp',d.temp+'°');
+      upd('impact',d.impact?'💥 HIT':'—', d.impact?'var(--danger)':'var(--text2)');
+      upd('g1v',d.gas1,g1c); upd('g2v',d.gas2,g2c);
+      const b1=card.querySelector('[data-f="g1b"]'); if(b1){b1.style.width=Math.min(100,d.gas1/10)+'%';b1.style.background=g1c;}
+      const b2=card.querySelector('[data-f="g2b"]'); if(b2){b2.style.width=Math.min(100,d.gas2/10)+'%';b2.style.background=g2c;}
+    } else {
+      card=document.createElement('div');
+      card.className=`helmet-card ${cls}`; card.dataset.id=m.id;
+      card.style.animationDelay=(idx*.06)+'s';
+      card.onclick=()=>openDetail(m.id);
+      card.innerHTML=`
+        <div class="hc-header">
+          <div class="hc-avatar">${m.emoji}</div>
+          <div><div class="hc-name">${m.name}</div><div class="hc-sub">${m.id} · ${m.helmet}</div></div>
+          <div class="hc-status ${cls}">${sl(d.status)}</div>
+        </div>
+        <div class="hc-body">
+          <div class="hc-row">
+            <div class="hc-metric"><div class="hcm-val" data-f="hr" style="color:${hrc}">${d.heartRate}</div><div class="hcm-key">BPM</div></div>
+            <div class="hc-metric"><div class="hcm-val" data-f="temp">${d.temp}°</div><div class="hcm-key">Temp °C</div></div>
+            <div class="hc-metric"><div class="hcm-val" data-f="impact" style="color:${d.impact?'var(--danger)':'var(--text2)'};font-size:13px">${d.impact?'💥 HIT':'—'}</div><div class="hcm-key">Impact</div></div>
+          </div>
+          <div class="hc-gas-row">
+            <div class="hc-gas">
+              <div class="hcg-top"><span class="hcg-name">MQ-7 CO</span><span class="hcg-val" data-f="g1v" style="color:${g1c}">${d.gas1}</span></div>
+              <div class="bar-t"><div class="bar-f" data-f="g1b" style="width:${Math.min(100,d.gas1/10)}%;background:${g1c}"></div></div>
+            </div>
+            <div class="hc-gas">
+              <div class="hcg-top"><span class="hcg-name">MQ-135</span><span class="hcg-val" data-f="g2v" style="color:${g2c}">${d.gas2}</span></div>
+              <div class="bar-t"><div class="bar-f" data-f="g2b" style="width:${Math.min(100,d.gas2/10)}%;background:${g2c}"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="hc-footer">
+          <div class="hc-zone"><div style="width:7px;height:7px;border-radius:50%;background:${zone.color}"></div>${zone.name}</div>
+          <div class="hc-lora"><div class="signal-bar">${sigBars(rssi)}</div>LoRa</div>
+        </div>`;
+      grid.appendChild(card);
+    }
+  });
+}
+
+// ═══ MINER LIST ═══
+function renderMinerList(){
+  const list=document.getElementById('miner-list');
+  miners.forEach(m=>{
+    const cls=sc(m.data.status);
+    const zone=ZONES.find(z=>z.id===m.zone);
+    let el=list.querySelector(`[data-id="${m.id}"]`);
+    if(!el){
+      el=document.createElement('div'); el.className='miner-item'; el.dataset.id=m.id;
+      el.onclick=()=>{
+        document.querySelectorAll('.miner-item').forEach(i=>i.classList.remove('active'));
+        el.classList.add('active'); openDetail(m.id);
+      };
+      el.innerHTML=`
+        <div class="mi-top">
+          <div class="mi-avatar">${m.emoji}</div>
+          <div><div class="mi-name">${m.name}</div><div class="mi-id">${m.id}</div></div>
+          <div class="mi-status safe" data-f="status">SAFE</div>
+        </div>
+        <div class="mi-metrics">
+          <div class="mi-metric">HR:<span data-f="hr"> —</span></div>
+          <div class="mi-metric">CO:<span data-f="g1"> —</span></div>
+          <div class="mi-metric">T:<span data-f="temp"> —</span></div>
+        </div>
+        <div class="mi-zone"><div class="zone-dot" style="background:${zone.color}"></div>${zone.id} · ${m.name.split(' ')[1]}</div>`;
+      list.appendChild(el);
+    }
+    el.className=`miner-item${cls==='danger'?' danger-state':cls==='warn'?' warn-state':''}`;
+    el.querySelector('[data-f=status]').textContent=sl(m.data.status);
+    el.querySelector('[data-f=status]').className=`mi-status ${cls}`;
+    el.querySelector('[data-f=hr]').textContent=' '+m.data.heartRate;
+    el.querySelector('[data-f=g1]').textContent=' '+m.data.gas1;
+    el.querySelector('[data-f=temp]').textContent=' '+m.data.temp+'°';
+  });
+}
+
+// ═══ SUMMARY ═══
+function updateSummary(){
+  const safe=miners.filter(m=>m.data.status==='SAFE').length;
+  const risk=miners.filter(m=>m.data.status==='AT_RISK').length;
+  const emg=miners.filter(m=>m.data.status==='EMERGENCY').length;
+  ['fs-safe','stat-active'].forEach(id=>document.getElementById(id)&&(document.getElementById(id).textContent=safe));
+  ['fs-risk','stat-risk'].forEach(id=>document.getElementById(id)&&(document.getElementById(id).textContent=risk));
+  ['fs-emergency','stat-emergency'].forEach(id=>document.getElementById(id)&&(document.getElementById(id).textContent=emg));
+  document.getElementById('fs-total').textContent=miners.length;
+  document.getElementById('stat-active').textContent=miners.length;
+}
+
+// ═══ MAP ═══
+let mapCanvas, mapCtx;
+function initMap(){mapCanvas=document.getElementById('mine-map');mapCtx=mapCanvas.getContext('2d');}
+
+function drawMap(){
+  if(!mapCtx) return;
+  const W=mapCanvas.parentElement.offsetWidth, H=mapCanvas.parentElement.offsetHeight;
+  mapCanvas.width=W; mapCanvas.height=H;
+  const ctx=mapCtx;
+  const dark=document.documentElement.getAttribute('data-theme')==='dark';
+
+  ctx.fillStyle=dark?'#080E1A':'#E8EFF8'; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle=dark?'rgba(26,111,255,0.06)':'rgba(26,111,255,0.08)'; ctx.lineWidth=1;
+  for(let x=0;x<W;x+=48){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=48){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  const tuns=[[.15,.20,.35,.55],[.35,.55,.62,.72],[.35,.55,.80,.32],[.62,.72,.48,.28],[.48,.28,.15,.20],[.48,.28,.80,.32]];
+  ctx.strokeStyle=dark?'rgba(255,255,255,0.07)':'rgba(26,111,255,0.15)'; ctx.lineWidth=12; ctx.lineCap='round';
+  tuns.forEach(([x1,y1,x2,y2])=>{ctx.beginPath();ctx.moveTo(x1*W,y1*H);ctx.lineTo(x2*W,y2*H);ctx.stroke();});
+
+  ZONES.forEach(z=>{
+    ctx.save();
+    ctx.fillStyle=z.color+'18'; ctx.strokeStyle=z.color+'55'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(z.x*W,z.y*H,28,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle=z.color+'99'; ctx.font=`600 10px 'Outfit',sans-serif`;
+    ctx.textAlign='center'; ctx.fillText(z.id,z.x*W,z.y*H-34); ctx.restore();
+  });
+
+  miners.forEach(m=>{
+    const col=scol(m.data.status), px=m.pos.x*W, py=m.pos.y*H;
+    if(m.data.status==='EMERGENCY'){
+      const p=(Date.now()%1200)/1200;
+      ctx.save(); ctx.globalAlpha=(1-p)*.4; ctx.strokeStyle=col; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(px,py,14+p*24,0,Math.PI*2); ctx.stroke(); ctx.restore();
+    }
+    const g=ctx.createRadialGradient(px,py,0,px,py,14);
+    g.addColorStop(0,col+'55'); g.addColorStop(1,'transparent');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(px,py,14,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle=col; ctx.beginPath(); ctx.arc(px,py,5.5,0,Math.PI*2); ctx.fill();
+    ctx.save();
+    const nm=m.name.split(' ')[0];
+    ctx.font=`600 10px 'Outfit',sans-serif`;
+    const tw=ctx.measureText(nm).width;
+    ctx.fillStyle=dark?'rgba(0,0,0,.72)':'rgba(255,255,255,.88)';
+    ctx.beginPath();
+    try{ctx.roundRect(px-tw/2-5,py+8,tw+10,16,3);}catch{ctx.rect(px-tw/2-5,py+8,tw+10,16);}
+    ctx.fill();
+    ctx.fillStyle=dark?'#EEF':'#111'; ctx.textAlign='center'; ctx.fillText(nm,px,py+19); ctx.restore();
+  });
+  renderMapList();
+}
+
+function renderMapList(){
+  document.getElementById('map-list').innerHTML=miners.map(m=>{
+    const zone=ZONES.find(z=>z.id===m.zone);
+    return `<div class="map-miner-row" onclick="openDetail('${m.id}')">
+      <div class="mmr-dot" style="background:${scol(m.data.status)}"></div>
+      <div><div class="mmr-name">${m.name}</div><div class="mmr-zone">${zone.id} · ${zone.name.split('·')[1]?.trim()||''}</div></div>
+      <div class="mmr-status" style="color:${scol(m.data.status)}">${sl(m.data.status)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══ DETAIL ═══
+function openDetail(id){
+  selectedMiner=miners.find(m=>m.id===id);
+  if(!selectedMiner) return;
+  showTab('detail'); renderDetail();
+}
+
+function renderDetail(){
+  const m=selectedMiner, d=m.data;
+  const zone=ZONES.find(z=>z.id===m.zone);
+  const g1c=gcol(d.gas1,400,700), g2c=gcol(d.gas2,300,600);
+  const hrc=d.heartRate>130?'var(--danger)':d.heartRate>110?'var(--warn)':'var(--text)';
+  document.getElementById('detail-content').innerHTML=`
+    <div class="detail-header">
+      <div class="detail-avatar">${m.emoji}</div>
+      <div>
+        <div class="detail-name">${m.name}</div>
+        <div class="detail-meta">${m.id} · ${m.helmet} · ${zone.name}</div>
+      </div>
+      <div class="detail-status" style="color:${scol(d.status)}">${sl(d.status)}</div>
+    </div>
+    <div class="detail-grid">
+      <div class="d-card">
+        <div class="d-card-title">Heart Rate</div>
+        <div class="d-big" style="color:${hrc}" id="dd-hr">${d.heartRate}</div>
+        <div class="d-unit" style="margin-top:4px">BPM</div>
+        <div style="height:70px;margin-top:12px;position:relative"><canvas id="dd-chart-hr"></canvas></div>
+      </div>
+      <div class="d-card">
+        <div class="d-card-title">MQ-7 (CO Gas)</div>
+        <div class="d-big" style="color:${g1c}" id="dd-g1">${d.gas1}</div>
+        <div class="d-unit" style="margin-top:4px">ppm</div>
+        <div class="d-bar-wrap">
+          <div class="d-bar-t"><div class="d-bar-f" id="dd-g1b" style="width:${Math.min(100,d.gas1/10)}%;background:${g1c}"></div></div>
+          <div class="d-bar-labels"><span>0</span><span>WARN 400</span><span>1000</span></div>
+        </div>
+      </div>
+      <div class="d-card">
+        <div class="d-card-title">MQ-135 Air Quality</div>
+        <div class="d-big" style="color:${g2c}" id="dd-g2">${d.gas2}</div>
+        <div class="d-unit" style="margin-top:4px">ppm</div>
+        <div class="d-bar-wrap">
+          <div class="d-bar-t"><div class="d-bar-f" id="dd-g2b" style="width:${Math.min(100,d.gas2/10)}%;background:${g2c}"></div></div>
+          <div class="d-bar-labels"><span>0</span><span>WARN 300</span><span>1000</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="detail-grid-2">
+      <div class="d-card">
+        <div class="d-card-title">Environment</div>
+        <div class="d-row"><span class="d-key">Temperature</span><span class="d-val" id="dd-temp">${d.temp}°C</span></div>
+        <div class="d-row"><span class="d-key">Humidity</span><span class="d-val" id="dd-hum">${d.humidity}%</span></div>
+        <div class="d-row"><span class="d-key">Impact</span><span class="d-val" style="color:${d.impact?'var(--danger)':'var(--safe)'}">${d.impact?'DETECTED':'Clear'}</span></div>
+        <div class="d-row"><span class="d-key">Zone</span><span class="d-val">${zone.id}</span></div>
+      </div>
+      <div class="d-card">
+        <div class="d-card-title">Miner Info</div>
+        <div class="d-row"><span class="d-key">Full Name</span><span class="d-val">${m.name}</span></div>
+        <div class="d-row"><span class="d-key">Miner ID</span><span class="d-val" style="font-family:var(--font-m)">${m.id}</span></div>
+        <div class="d-row"><span class="d-key">Helmet</span><span class="d-val" style="font-family:var(--font-m)">${m.helmet}</span></div>
+        <div class="d-row"><span class="d-key">Shift</span><span class="d-val">06:00 – 14:00</span></div>
+        <div class="d-row"><span class="d-key">Location</span><span class="d-val">${zone.name}</span></div>
+      </div>
+    </div>`;
+  setTimeout(()=>{
+    const ctx=document.getElementById('dd-chart-hr');
+    if(!ctx) return;
+    if(detailChartHR){detailChartHR.destroy();}
+    detailChartHR=new Chart(ctx,{
+      type:'line',
+      data:{labels:Array.from({length:40},(_,i)=>i),datasets:[{data:[...m.hrHistory],borderColor:'#1A6FFF',borderWidth:2,fill:true,backgroundColor:'rgba(26,111,255,0.08)'}]},
+      options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},scales:{x:{display:false},y:{display:false,min:40,max:180}},elements:{point:{radius:0},line:{tension:.4}}}
+    });
+  },60);
+}
+
+function updateDetail(){
+  if(!selectedMiner||!document.getElementById('dd-hr')) return;
+  const m=selectedMiner, d=m.data;
+  const g1c=gcol(d.gas1,400,700), g2c=gcol(d.gas2,300,600);
+  const hrc=d.heartRate>130?'var(--danger)':d.heartRate>110?'var(--warn)':'var(--text)';
+  const get=id=>document.getElementById(id);
+  if(get('dd-hr')){get('dd-hr').textContent=d.heartRate;get('dd-hr').style.color=hrc;}
+  if(get('dd-g1')){get('dd-g1').textContent=d.gas1;get('dd-g1').style.color=g1c;}
+  if(get('dd-g1b')){get('dd-g1b').style.width=Math.min(100,d.gas1/10)+'%';get('dd-g1b').style.background=g1c;}
+  if(get('dd-g2')){get('dd-g2').textContent=d.gas2;get('dd-g2').style.color=g2c;}
+  if(get('dd-g2b')){get('dd-g2b').style.width=Math.min(100,d.gas2/10)+'%';get('dd-g2b').style.background=g2c;}
+  if(get('dd-temp')) get('dd-temp').textContent=d.temp+'°C';
+  if(get('dd-hum'))  get('dd-hum').textContent=d.humidity+'%';
+  if(detailChartHR){detailChartHR.data.datasets[0].data=[...m.hrHistory];detailChartHR.update('none');}
+}
+
+// ═══ ALERTS ═══
+function filterAlerts(f,btn){
+  document.querySelectorAll('.f-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); renderAlerts(f);
+}
+function renderAlerts(f){
+  f=f||document.querySelector('.f-btn.active')?.dataset?.f||'all';
+  let list=alerts;
+  if(f==='critical') list=alerts.filter(a=>a.sev==='critical');
+  else if(f==='warning') list=alerts.filter(a=>a.sev==='warning');
+  else if(f==='today') list=alerts.filter(a=>new Date(a.ts).toDateString()===new Date().toDateString());
+  const el=document.getElementById('alert-list');
+  if(!list.length){el.innerHTML='<div style="text-align:center;padding:56px;font-size:14px;color:var(--text3)">No alerts recorded</div>';return;}
+  el.innerHTML=list.map(a=>`
+    <div class="alert-row">
+      <div class="alert-sev ${a.sev}"></div>
+      <div class="a-time">${a.time}</div>
+      <div class="a-miner">${a.minerId}</div>
+      <div>
+        <div class="a-type">${a.type}</div>
+        <div class="a-sensor">${a.minerName} · ${a.sensor}</div>
+      </div>
+      <div class="a-badge ${a.sev}">${a.sev==='critical'?'CRITICAL':'WARNING'}</div>
+    </div>`).join('');
+}
+
+// ═══ TABS ═══
+function showTab(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.navtab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const t=document.getElementById('tab-'+name); if(t) t.classList.add('active');
+  document.getElementById('left-panel').style.display=(name==='detail'||name==='about')?'none':'block';
+  if(name==='alerts') renderAlerts();
+  if(name==='map') setTimeout(drawMap,50);
+}
+
+// ═══ CLOCK ═══
+function updateClock(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('en-IN',{hour12:false});}
+
+// ═══ LOOP ═══
+function loop(){
+  miners.forEach(m=>simMiner(m));
+  updateSummary(); renderFleet(); renderMinerList(); updateAlertBadge();
+  if(document.getElementById('page-detail').classList.contains('active')) updateDetail();
+  if(document.getElementById('page-map').classList.contains('active')) drawMap();
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  initMap(); updateClock();
+  setInterval(updateClock,1000);
+  loop(); setInterval(loop,1000);
+  updateAlertBadge(); renderAlerts();
+});
+</script>
+</body>
+</html>
