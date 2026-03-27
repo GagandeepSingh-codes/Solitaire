@@ -28,4 +28,11 @@ def get_data():
         }
     }
 
+@app.post("/receive-data")
+def receive_data(data: dict):
+    print("Received data:", data)
+    return {"message": "Data received successfully"}
 
+# if __name__ == "__main__":
+#     import uvicorn
+#     uvicorn.run(app, host="127.0.0.1", port=8000)
